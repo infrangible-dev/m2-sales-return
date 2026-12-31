@@ -62,10 +62,11 @@ class Creator
     public function create(Order $order, array $input, string $comment): void
     {
         $comment = mb_substr(trim(mb_scrub($comment, 'UTF-8')), 0, self::COMMENT_LENGTH, 'UTF-8');
-        $orderId = (int)$this->variables->stringValueOrDefault($order->getId());
 
         $items = $this->requestResource->runInTransaction(
-            function () use ($order, $orderId, $input, $comment): array {
+            function () use ($order, $input, $comment): array {
+                $orderId = (int)$this->variables->stringValueOrDefault($order->getId());
+
                 $this->requestResource->lockOrder($orderId);
 
                 $items = $this->getItems($order, $input);
