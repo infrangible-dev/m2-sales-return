@@ -1,0 +1,46 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * @author      Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
+ * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ */
+
+use Magento\Framework\Escaper;
+use Magento\Framework\View\Element\Template;
+
+/** @var Template $block */
+/** @var Escaper $escaper */
+?>
+<form class="form" action="<?= $escaper->escapeUrl($block->getUrl('*/*/find')) ?>" method="post"
+      data-mage-init='{"validation": {}}'>
+    <?= $block->getBlockHtml('formkey') ?>
+    <fieldset class="fieldset">
+        <p><?= $escaper->escapeHtml(__('Enter the number and the email address of your order.')) ?></p>
+        <div class="field required">
+            <label class="label" for="return-order-number"><span><?=
+                $escaper->escapeHtml(__('Order Number'))
+            ?></span></label>
+            <div class="control">
+                <input type="text" id="return-order-number" name="order_number" class="input-text" required
+                       data-validate='{"required": true}'>
+            </div>
+        </div>
+        <div class="field required">
+            <label class="label" for="return-email"><span><?= $escaper->escapeHtml(__('Email')) ?></span></label>
+            <div class="control">
+                <input type="email" id="return-email" name="email" class="input-text" autocomplete="email" required
+                       data-validate='{"required": true, "validate-email": true}'>
+            </div>
+        </div>
+    </fieldset>
+    <div class="actions-toolbar">
+        <div class="primary">
+            <button type="submit" class="action primary"><span><?=
+                $escaper->escapeHtml(__('Continue'))
+            ?></span></button>
+        </div>
+    </div>
+</form>

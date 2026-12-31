@@ -1,0 +1,78 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * @author      Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
+ * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ */
+
+use Infrangible\SalesReturn\Block\Form;
+use Magento\Framework\Escaper;
+
+/** @var Form $block */
+/** @var Escaper $escaper */
+
+$items = $block->getItems();
+$reasons = $block->getReasons();
+?>
+<?php if ($items === []): ?>
+    <div class="message info"><span><?=
+        $escaper->escapeHtml(__('This order has no items that can be returned online.'))
+    ?></span></div>
+<?php else: ?>
+    <form class="form" action="<?= $escaper->escapeUrl($block->getUrl('*/*/save')) ?>" method="post">
+        <?= $block->getBlockHtml('formkey') ?>
+        <input type="hidden" name="order_id" value="<?= $escaper->escapeHtmlAttr((string)$block->getOrderId()) ?>">
+        <?php foreach ($items as $itemId => $item): ?>
+            <fieldset class="fieldset">
+                <legend class="legend"><span><?=
+                    $escaper->escapeHtml(sprintf('%s (%s)', $item['name'], $item['sku']))
+                ?></span></legend><br>
+                <div class="field">
+                    <label class="label" for="return-qty-<?= (int)$itemId ?>"><span><?=
+                        $escaper->escapeHtml(__('Quantity to Return'))
+                    ?></span></label>
+                    <div class="control">
+                        <select id="return-qty-<?= (int)$itemId ?>" name="items[<?= (int)$itemId ?>][qty]">
+                            <?php for ($quantity = 0; $quantity <= $item['qty']; $quantity++): ?>
+                                <option value="<?= (int)$quantity ?>"><?= (int)$quantity ?></option>
+                            <?php endfor; ?>
+                        </select>
+                    </div>
+                </div>
+                <?php if ($reasons !== []): ?>
+                    <div class="field">
+                        <label class="label" for="return-reason-<?= (int)$itemId ?>"><span><?=
+                            $escaper->escapeHtml(__('Reason'))
+                        ?></span></label>
+                        <div class="control">
+                            <select id="return-reason-<?= (int)$itemId ?>" name="items[<?= (int)$itemId ?>][reason]">
+                                <option value=""><?= $escaper->escapeHtml(__('Please select')) ?></option>
+                                <?php foreach ($reasons as $reason): ?>
+                                    <option value="<?= $escaper->escapeHtmlAttr($reason) ?>"><?=
+                                        $escaper->escapeHtml($reason)
+                                    ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                    </div>
+                <?php endif; ?>
+            </fieldset>
+        <?php endforeach; ?>
+        <div class="field">
+            <label class="label" for="return-comment"><span><?= $escaper->escapeHtml(__('Comment')) ?></span></label>
+            <div class="control">
+                <textarea id="return-comment" name="comment" rows="4" maxlength="5000"></textarea>
+            </div>
+        </div>
+        <div class="actions-toolbar">
+            <div class="primary">
+                <button type="submit" class="action primary"><span><?=
+                    $escaper->escapeHtml(__('Request Return'))
+                ?></span></button>
+            </div>
+        </div>
+    </form>
+<?php endif; ?>

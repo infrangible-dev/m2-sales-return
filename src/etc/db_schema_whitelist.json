@@ -1,0 +1,38 @@
+{
+    "infrangible_sales_return": {
+        "column": {
+            "request_id": true,
+            "created_at": true,
+            "order_id": true,
+            "order_number": true,
+            "store_id": true,
+            "customer_name": true,
+            "customer_email": true,
+            "comment": true,
+            "status": true,
+            "note": true
+        },
+        "index": {
+            "INFRANGIBLE_SALES_RETURN_CREATED_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "INFRANGIBLE_SALES_RETURN_ORDER_ID_SALES_ORDER_ENTITY_ID": true
+        }
+    },
+    "infrangible_sales_return_item": {
+        "column": {
+            "item_id": true,
+            "request_id": true,
+            "order_item_id": true,
+            "sku": true,
+            "name": true,
+            "qty": true,
+            "reason": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "INFRANGIBLE_SALES_RETURN_ITEM_REQUEST_ID_INFRANGIBLE_SALES_RETURN_REQUEST_ID": true
+        }
+    }
+}
