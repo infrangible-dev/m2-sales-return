@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Infrangible\SalesReturn\Model\ResourceModel;
 
+use Exception;
 use FeWeDev\Base\Variables;
 use Magento\Framework\DB\Adapter\AdapterInterface;
 use Magento\Framework\Model\ResourceModel\Db\AbstractDb;
@@ -41,6 +42,37 @@ class Request extends AbstractDb
     protected function _construct(): void
     {
         $this->_init(self::TABLE, 'request_id');
+    }
+
+    /**
+     * Runs an action in a transaction and returns its result.
+     *
+     * @param callable $action
+     *
+     * @phpstan-template T
+     * @phpstan-param callable(): T $action
+     *
+     * @return mixed
+     * @phpstan-return T
+     * @throws Exception
+     */
+    public function runInTransaction(callable $action): mixed
+    {
+        $connection = $this->getSalesConnection();
+
+        $connection->beginTransaction();
+
+        try {
+            $result = $action();
+
+            $connection->commit();
+
+            return $result;
+        } catch (Exception $exception) {
+            $connection->rollBack();
+
+            throw $exception;
+        }
     }
 
     /**
