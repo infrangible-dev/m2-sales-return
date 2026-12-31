@@ -1,0 +1,41 @@
+<?xml version="1.0"?>
+
+<!--
+ * @author      Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
+ * @license     http://www.opensource.org/licenses/mit-license.php MIT
+-->
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="infrangible_sales_return" resource="sales" engine="innodb" comment="Requests for Returns">
+        <column xsi:type="int" name="request_id" unsigned="true" nullable="false" identity="true" comment="Request ID"/>
+        <column xsi:type="timestamp" name="created_at" nullable="false" default="CURRENT_TIMESTAMP" comment="Created At"/>
+        <column xsi:type="int" name="order_id" unsigned="true" nullable="false" comment="Order ID"/>
+        <column xsi:type="varchar" name="order_number" length="50" nullable="true" comment="Order Number"/>
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false" default="0" comment="Store ID"/>
+        <column xsi:type="varchar" name="customer_name" length="255" nullable="true" comment="Customer Name"/>
+        <column xsi:type="varchar" name="customer_email" length="255" nullable="true" comment="Customer Email"/>
+        <column xsi:type="text" name="comment" nullable="true" comment="Comment of the Customer"/>
+        <column xsi:type="varchar" name="status" length="16" nullable="false" comment="Status"/>
+        <column xsi:type="text" name="note" nullable="true" comment="Internal Note"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="request_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="INFRANGIBLE_SALES_RETURN_ORDER_ID_SALES_ORDER_ENTITY_ID" table="infrangible_sales_return" column="order_id" referenceTable="sales_order" referenceColumn="entity_id" onDelete="CASCADE"/>
+        <index referenceId="INFRANGIBLE_SALES_RETURN_CREATED_AT" indexType="btree">
+            <column name="created_at"/>
+        </index>
+    </table>
+    <table name="infrangible_sales_return_item" resource="sales" engine="innodb" comment="Items of the Requests for Returns">
+        <column xsi:type="int" name="item_id" unsigned="true" nullable="false" identity="true" comment="Item ID"/>
+        <column xsi:type="int" name="request_id" unsigned="true" nullable="false" comment="Request ID"/>
+        <column xsi:type="int" name="order_item_id" unsigned="true" nullable="false" comment="Order Item ID"/>
+        <column xsi:type="varchar" name="sku" length="255" nullable="true" comment="SKU"/>
+        <column xsi:type="varchar" name="name" length="255" nullable="true" comment="Name"/>
+        <column xsi:type="int" name="qty" unsigned="true" nullable="false" comment="Quantity"/>
+        <column xsi:type="varchar" name="reason" length="255" nullable="true" comment="Reason"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="item_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="INFRANGIBLE_SALES_RETURN_ITEM_REQUEST_ID_INFRANGIBLE_SALES_RETURN_REQUEST_ID" table="infrangible_sales_return_item" column="request_id" referenceTable="infrangible_sales_return" referenceColumn="request_id" onDelete="CASCADE"/>
+    </table>
+</schema>

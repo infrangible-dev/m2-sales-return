@@ -1,0 +1,31 @@
+<!--
+/**
+ * @author      Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
+ * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ */
+-->
+<!--@subject {{trans "Return request for order %increment_id" increment_id=$order.increment_id}} @-->
+<!--@vars {
+"var order.increment_id":"Order Number",
+"var request.customer_name":"Customer Name",
+"var request.customer_email":"Customer Email",
+"var request.items_html|raw":"Items",
+"var request.comment":"Comment"
+} @-->
+
+{{template config_path="design/email/header_template"}}
+
+<table>
+    <tr class="email-intro">
+        <td>
+            <p>{{trans "%customer_name (%customer_email) wants to return the following items:" customer_name=$request.customer_name customer_email=$request.customer_email}}</p>
+            {{var request.items_html|raw}}
+            {{depend request.comment}}
+            <p>{{var request.comment|escape|nl2br}}</p>
+            {{/depend}}
+        </td>
+    </tr>
+</table>
+
+{{template config_path="design/email/footer_template"}}
