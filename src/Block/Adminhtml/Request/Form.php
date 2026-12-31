@@ -12,9 +12,9 @@ namespace Infrangible\SalesReturn\Block\Adminhtml\Request;
 
 use Infrangible\SalesReturn\Model\Config\Source\Status;
 use Infrangible\SalesReturn\Model\Request;
-use Infrangible\SalesReturn\Model\ResourceModel;
 use Magento\Framework\Data\Form as DataForm;
 use Magento\Framework\Data\Form\Element\Fieldset;
+use Magento\Framework\Exception\LocalizedException;
 
 /**
  * The form of a request. Only the status and the note can be changed.
@@ -27,6 +27,7 @@ class Form extends \Infrangible\BackendWidget\Block\Form
      * @param DataForm $form
      *
      * @return void
+     * @throws LocalizedException
      */
     protected function prepareFields(DataForm $form): void
     {
@@ -81,26 +82,15 @@ class Form extends \Infrangible\BackendWidget\Block\Form
      * Returns the list of the items.
      *
      * @return string
+     * @throws LocalizedException
      */
     private function getItemsHtml(): string
     {
-        $request = $this->getObject();
-        $resource = $request->getResource();
-        $html = '';
-
-        if ($resource instanceof ResourceModel\Request) {
-            foreach ($resource->getItems((int)$this->getText('request_id')) as $item) {
-                $text = sprintf('%d × %s (%s)', $item[ 'qty' ], $item[ 'name' ], $item[ 'sku' ]);
-
-                if ($item[ 'reason' ] !== '') {
-                    $text .= ': ' . $item[ 'reason' ];
-                }
-
-                $html .= $this->escape($text) . '<br>';
-            }
-        }
-
-        return $html;
+        return $this->getLayout()->createBlock(
+            Items::class,
+            '',
+            ['data' => ['request_id' => $this->getText('request_id')]]
+        )->toHtml();
     }
 
     /**

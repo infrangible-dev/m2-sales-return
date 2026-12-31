@@ -64,34 +64,48 @@ class Creator
         $comment = mb_substr(trim(mb_scrub($comment, 'UTF-8')), 0, self::COMMENT_LENGTH, 'UTF-8');
         $orderId = (int)$this->variables->stringValueOrDefault($order->getId());
 
-        $this->requestResource->beginTransaction();
+        $items = $this->requestResource->runInTransaction(
+            function () use ($order, $orderId, $input, $comment): array {
+                $this->requestResource->lockOrder($orderId);
 
-        try {
-            $this->requestResource->lockOrder($orderId);
+                $items = $this->getItems($order, $input);
 
-            $items = $this->getItems($order, $input);
+                $this->save($order, $orderId, $items, $comment);
 
-            $request = $this->requestFactory->create();
-
-            $request->setData('order_id', $orderId);
-            $request->setData('order_number', $order->getIncrementId());
-            $request->setData('store_id', $order->getStoreId());
-            $request->setData('customer_name', $order->getCustomerName());
-            $request->setData('customer_email', $order->getCustomerEmail());
-            $request->setData('comment', $comment);
-            $request->setData('status', Request::STATUS_NEW);
-
-            $this->requestResource->save($request);
-            $this->requestResource->saveItems((int)$this->variables->stringValueOrDefault($request->getId()), $items);
-
-            $this->requestResource->commit();
-        } catch (Exception $exception) {
-            $this->requestResource->rollBack();
-
-            throw $exception;
-        }
+                return $items;
+            }
+        );
 
         $this->inform($order, $items, $comment);
+    }
+
+    /**
+     * Saves the request with its items.
+     *
+     * @param Order $order
+     * @param int $orderId
+     * @param array $items
+     * @param string $comment
+     *
+     * @phpstan-param array<int, array{sku: string, name: string, qty: int, reason: string}> $items
+     *
+     * @return void
+     * @throws Exception
+     */
+    private function save(Order $order, int $orderId, array $items, string $comment): void
+    {
+        $request = $this->requestFactory->create();
+
+        $request->setData('order_id', $orderId);
+        $request->setData('order_number', $order->getIncrementId());
+        $request->setData('store_id', $order->getStoreId());
+        $request->setData('customer_name', $order->getCustomerName());
+        $request->setData('customer_email', $order->getCustomerEmail());
+        $request->setData('comment', $comment);
+        $request->setData('status', Request::STATUS_NEW);
+
+        $this->requestResource->save($request);
+        $this->requestResource->saveItems($this->variables->intValue($request->getId()), $items);
     }
 
     /**
