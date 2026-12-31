@@ -12,7 +12,7 @@ namespace Infrangible\SalesReturn\Model;
 
 use FeWeDev\Base\Variables;
 use Infrangible\Core\Helper\Order as OrderHelper;
-use Magento\Customer\Model\Session;
+use Magento\Customer\Model\Session as CustomerSession;
 use Magento\Sales\Model\Order;
 
 /**
@@ -20,15 +20,15 @@ use Magento\Sales\Model\Order;
  */
 class Access
 {
-    private const SESSION_KEY = 'infrangible_sales_return_order_id';
-
     /**
-     * @param Session $customerSession
+     * @param CustomerSession $customerSession
+     * @param Session $returnSession
      * @param OrderHelper $orderHelper
      * @param Variables $variables
      */
     public function __construct(
-        protected Session $customerSession,
+        protected CustomerSession $customerSession,
+        protected Session $returnSession,
         protected OrderHelper $orderHelper,
         protected Variables $variables
     ) {
@@ -56,7 +56,7 @@ class Access
             return null;
         }
 
-        $this->customerSession->setData(self::SESSION_KEY, $orderId);
+        $this->returnSession->setOrderId($orderId);
 
         return $orderId;
     }
@@ -80,7 +80,7 @@ class Access
             return null;
         }
 
-        if ($this->customerSession->getData(self::SESSION_KEY) === $orderId) {
+        if ($this->returnSession->hasOrderId($orderId)) {
             return $order;
         }
 

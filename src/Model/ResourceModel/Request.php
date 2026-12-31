@@ -149,18 +149,15 @@ class Request extends AbstractDb
         $select->where('request_id = ?', $requestId);
         $select->order('item_id ASC');
 
-        $items = [];
-
-        foreach ($this->getSalesConnection()->fetchAll($select) as $row) {
-            $items[] = [
+        return array_map(
+            fn (array $row): array => [
                 'sku'    => $this->variables->stringValueOrDefault($row[ 'sku' ]),
                 'name'   => $this->variables->stringValueOrDefault($row[ 'name' ]),
                 'qty'    => $this->variables->intValue($row[ 'qty' ]),
                 'reason' => $this->variables->stringValueOrDefault($row[ 'reason' ])
-            ];
-        }
-
-        return $items;
+            ],
+            array_values($this->getSalesConnection()->fetchAll($select))
+        );
     }
 
     /**

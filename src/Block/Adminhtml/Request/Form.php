@@ -126,8 +126,6 @@ class Form extends \Infrangible\BackendWidget\Block\Form
      */
     private function escape(string $text): string
     {
-        $escaped = $this->_escaper->escapeHtml($text);
-
-        return is_string($escaped) ? $escaped : '';
+        return $this->_escaper->escapeHtml($text);
     }
 }
