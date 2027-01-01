@@ -39,6 +39,9 @@ The page has the address `infrangible_salesreturn`. A URL rewrite can give it an
 - Magento Open Source or Adobe Commerce 2.4.6 or newer
 - PHP 8.1 or newer
 
+The module works with Luma and with the Hyvä theme. The Hyvä theme has fixed links in its footer, so add the link to
+`infrangible_salesreturn` there yourself.
+
 ## Installation
 
 ```bash

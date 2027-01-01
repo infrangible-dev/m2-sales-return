@@ -17,7 +17,7 @@ use Magento\Framework\Escaper;
 $returnUrl = $block->getReturnUrl();
 ?>
 <?php if ($returnUrl !== null): ?>
-    <a class="action return" href="<?= $escaper->escapeUrl($returnUrl) ?>"><span><?=
+    <a class="action return btn btn-secondary" href="<?= $escaper->escapeUrl($returnUrl) ?>"><span><?=
         $escaper->escapeHtml(__('Return Items'))
     ?></span></a>
 <?php endif; ?>

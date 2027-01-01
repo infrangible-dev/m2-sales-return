@@ -2,7 +2,7 @@
     "name": "infrangible/m2-sales-return",
     "description": "Lets customers and guests request the return of shipped items themselves and lists the requests in the admin.",
     "type": "magento2-module",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "license": "MIT",
     "keywords": [
         "Magento",
